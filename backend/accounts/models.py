@@ -64,3 +64,15 @@ class TokenSession(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.jti}"
+
+
+class PasswordResetToken(models.Model):
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_reset_tokens')
+    token_hash = models.CharField(max_length=64, unique=True, db_index=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'password_reset_tokens'
