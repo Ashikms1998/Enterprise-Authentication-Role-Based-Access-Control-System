@@ -77,3 +77,82 @@ class ResetPasswordSerializer(serializers.Serializer):
     def validate_new_password(self, value):
         django_validate_password(value)
         return value
+
+
+class UserManagementSerializer(serializers.ModelSerializer):
+    roles = serializers.SerializerMethodField()
+    role_ids = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'email',
+            'first_name',
+            'last_name',
+            'is_active',
+            'is_superuser',
+            'created_at',
+            'updated_at',
+            'roles',
+            'role_ids',
+        ]
+        read_only_fields = ['id', 'is_superuser', 'created_at', 'updated_at']
+
+    def get_roles(self, obj):
+        return [
+            {'id': ur.role.id, 'code': ur.role.code, 'name': ur.role.name}
+            for ur in obj.user_roles.all()
+        ]
+
+    def get_role_ids(self, obj):
+        return [ur.role_id for ur in obj.user_roles.all()]
+
+
+class AdminCreateUserSerializer(serializers.ModelSerializer):
+    role_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        required=False,
+        default=list,
+        write_only=True,
+    )
+
+    class Meta:
+        model = User
+        fields = ['id', 'email', 'first_name', 'last_name', 'password', 'is_active', 'role_ids']
+        extra_kwargs = {'password': {'write_only': True}}
+
+    def validate_password(self, value):
+        django_validate_password(value)
+        return value
+
+    def validate_role_ids(self, role_ids):
+        unique_ids = list(set(role_ids))
+        roles = list(Role.objects.filter(id__in=unique_ids, is_active=True))
+        if len(roles) != len(unique_ids):
+            raise serializers.ValidationError('One or more role_ids are invalid or inactive.')
+        return roles
+
+    @transaction.atomic
+    def create(self, validated_data):
+        roles = validated_data.pop('role_ids', [])
+        request = self.context.get('request')
+        user = User.objects.create_user(**validated_data)
+
+        if not roles:
+            default_role = Role.objects.filter(code='customer', is_active=True).first()
+            if default_role:
+                roles = [default_role]
+
+        assigned_by = request.user if request and request.user.is_authenticated else None
+        UserRole.objects.bulk_create(
+            [UserRole(user=user, role=role, assigned_by=assigned_by) for role in roles]
+        )
+        return user
+
+
+class AssignUserRolesSerializer(serializers.Serializer):
+    role_ids = serializers.ListField(
+        child=serializers.IntegerField(min_value=1),
+        allow_empty=True,
+    )
