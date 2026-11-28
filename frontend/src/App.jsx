@@ -11,6 +11,10 @@ import UsersPage from './pages/UsersPage';
 import ProfilePage from './pages/ProfilePage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ProductsPage from './pages/ProductsPage';
+import OrdersPage from './pages/OrdersPage';
+import ReportsPage from './pages/ReportsPage';
+import SettingsPage from './pages/SettingsPage';
 
 export default function App() {
   return (
@@ -36,16 +40,16 @@ export default function App() {
                 <Route path="/roles" element={<RolesPage />} />
               </Route>
               <Route element={<ProtectedRoute requiredModule="products" />}>
-                <Route path="/products" element={<div className="card">Products (Next)</div>} />
+                <Route path="/products" element={<ProductsPage/>} />
               </Route>
               <Route element={<ProtectedRoute requiredModule="orders" />}>
-                <Route path="/orders" element={<div className="card">Orders (Next)</div>} />
+                <Route path="/orders" element={<OrdersPage/>} />
               </Route>
               <Route element={<ProtectedRoute requiredModule="reports" />}>
-                <Route path="/reports" element={<div className="card">Reports (Next)</div>} />
+                <Route path="/reports" element={<ReportsPage/>} />
               </Route>
               <Route element={<ProtectedRoute requiredModule="settings" />}>
-                <Route path="/settings" element={<div className="card">Settings (Next)</div>} />
+                <Route path="/settings" element={<SettingsPage/>} />
               </Route>
             </Route>
           </Route>

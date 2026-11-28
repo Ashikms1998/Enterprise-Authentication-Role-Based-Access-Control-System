@@ -57,11 +57,11 @@ class OrderViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='cancel')
     def cancel(self, request, pk=None):
         order = self.get_object()
-        if order.status == 'cancelled':
-            return Response(
-                {'detail': 'Order is already cancelled.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        if order.status in ('cancelled', 'completed'):
+         return Response(
+             {'detail': f'Order cannot be cancelled because it is already {order.status}.'},
+             status=status.HTTP_400_BAD_REQUEST,
+         )
         order.status = 'cancelled'
         order.save(update_fields=['status'])
         return Response(self.get_serializer(order).data, status=status.HTTP_200_OK)
