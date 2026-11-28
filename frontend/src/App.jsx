@@ -6,6 +6,11 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import UnauthorizedPage from './pages/UnauthorizedPage';
+import RolesPage from './pages/RolesPage';
+import UsersPage from './pages/UsersPage';
+import ProfilePage from './pages/ProfilePage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 
 export default function App() {
   return (
@@ -15,17 +20,20 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+
 
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<DashboardPage />} />
-              <Route path="/profile" element={<div className="card">Profile Page (Next)</div>} />
+               <Route path="/profile" element={<ProfilePage />} />
 
               <Route element={<ProtectedRoute requiredModule="user_management" />}>
-                <Route path="/users" element={<div className="card">Users Management (Next)</div>} />
+                <Route path="/users" element={<UsersPage />} />
               </Route>
               <Route element={<ProtectedRoute requiredModule="role_management" />}>
-                <Route path="/roles" element={<div className="card">Roles & Permissions (Next)</div>} />
+                <Route path="/roles" element={<RolesPage />} />
               </Route>
               <Route element={<ProtectedRoute requiredModule="products" />}>
                 <Route path="/products" element={<div className="card">Products (Next)</div>} />
