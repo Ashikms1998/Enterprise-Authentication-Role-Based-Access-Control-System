@@ -99,13 +99,13 @@ class UserManagementSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'is_superuser', 'created_at', 'updated_at']
 
-    def get_roles(self, obj):
+    def get_roles(self, obj) -> list[dict]:
         return [
             {'id': ur.role.id, 'code': ur.role.code, 'name': ur.role.name}
             for ur in obj.user_roles.all()
         ]
 
-    def get_role_ids(self, obj):
+    def get_role_ids(self, obj) -> list[int]:
         return [ur.role_id for ur in obj.user_roles.all()]
 
 

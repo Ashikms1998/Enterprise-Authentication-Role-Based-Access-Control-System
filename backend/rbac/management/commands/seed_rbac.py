@@ -109,7 +109,21 @@ class Command(BaseCommand):
                 'products': ['view', 'create', 'edit', 'delete'],
                 'orders': ['view', 'create', 'edit', 'cancel'],
             },
-            # TODO: Add 'manager', 'employee', and 'customer' here using our Step 1B Matrix!
+            'manager': {
+                'user_management': ['view'],
+                'reports': ['view', 'export'],
+                'products': ['view', 'create', 'edit'],
+                'orders': ['view', 'edit', 'cancel'],
+            },
+            'employee': {
+                'products': ['view'],
+                'orders': ['view', 'edit'],
+            },
+            'customer': {
+                'products': ['view'],
+                'orders': ['view', 'create', 'cancel'],
+            },
+
         }
 
         for role_code, modules_dict in role_matrix.items():
@@ -121,7 +135,7 @@ class Command(BaseCommand):
                         module_permission=mod_perm_objs[(mod_code, perm_code)],
                     )
 
-        # 6. TODO: Loop over User.objects.filter(is_superuser=True) and link each one
-        #    to role_objs['super_admin'] using UserRole.objects.get_or_create(...)
+        for su in User.objects.filter(is_superuser=True):
+            UserRole.objects.get_or_create(user=su, role=role_objs['super_admin'])
 
         self.stdout.write(self.style.SUCCESS('RBAC seeded successfully!'))

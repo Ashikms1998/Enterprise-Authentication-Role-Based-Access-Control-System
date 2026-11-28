@@ -59,10 +59,10 @@ class RoleSerializer(serializers.ModelSerializer):
         read_only_fields = ['is_system_role', 'created_at', 'updated_at']
         extra_kwargs = {'code': {'required': False}}
 
-    def get_module_permission_ids(self, obj):
+    def get_module_permission_ids(self, obj) -> list[int]:
         return [rp.module_permission_id for rp in obj.role_permissions.all()]
 
-    def get_permissions(self, obj):
+    def get_permissions(self, obj) -> dict:
         grouped = {}
         for rp in obj.role_permissions.all():
             mod = rp.module_permission.module

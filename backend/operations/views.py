@@ -1,5 +1,6 @@
 import csv
-
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Sum
 from django.http import HttpResponse
@@ -30,6 +31,8 @@ class ProductViewSet(viewsets.ModelViewSet):
 
 
 class OrderViewSet(viewsets.ModelViewSet):
+
+    queryset = Order.objects.none()
     serializer_class = OrderSerializer
     permission_classes = [HasModulePermission]
     module_code = 'orders'
@@ -39,6 +42,8 @@ class OrderViewSet(viewsets.ModelViewSet):
     ordering_fields = ['id', 'total_price', 'status', 'created_at']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False) or not self.request.user.is_authenticated:
+            return Order.objects.none()
         user = self.request.user
         qs = Order.objects.select_related('customer', 'product')
 
@@ -81,6 +86,7 @@ class SystemSettingViewSet(viewsets.ModelViewSet):
         serializer.save(updated_by=self.request.user)
 
 
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 class ReportSummaryView(APIView):
     permission_classes = [HasModulePermission]
     module_code = 'reports'
@@ -107,7 +113,7 @@ class ReportSummaryView(APIView):
             status=status.HTTP_200_OK,
         )
 
-
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 class ReportExportView(APIView):
     permission_classes = [HasModulePermission]
     module_code = 'reports'

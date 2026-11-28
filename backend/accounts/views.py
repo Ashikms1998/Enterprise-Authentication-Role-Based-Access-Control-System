@@ -27,7 +27,8 @@ from .serializers import (
 )
 
 from rbac.utils import get_user_rbac_data
-
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 
 User = get_user_model()
 
@@ -51,6 +52,7 @@ def _create_token_session(user, refresh_token, request):
 
 class RegisterView(APIView):
     permission_classes = [AllowAny]
+    serializer_class = RegisterSerializer
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -64,6 +66,7 @@ class RegisterView(APIView):
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
+    serializer_class = LoginSerializer
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
@@ -92,7 +95,9 @@ class LoginView(APIView):
 
 
 class RefreshTokenView(APIView):
+
     permission_classes = [AllowAny]
+    serializer_class = RefreshTokenSerializer
 
     def post(self, request):
         serializer = RefreshTokenSerializer(data=request.data)
@@ -155,6 +160,9 @@ class RefreshTokenView(APIView):
 
 
 class LogoutView(APIView):
+
+    serializer_class = RefreshTokenSerializer
+
     def post(self, request):
         serializer = RefreshTokenSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -182,7 +190,7 @@ class LogoutView(APIView):
 
         return Response({'message': 'Logged out successfully.'}, status=status.HTTP_200_OK)
 
-
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 class MeView(APIView):
     def get(self, request):
         user = request.user
@@ -203,6 +211,9 @@ class MeView(APIView):
 
 
 class ChangePasswordView(APIView):
+
+    serializer_class = ChangePasswordSerializer
+
     def post(self, request):
         serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
@@ -219,6 +230,7 @@ class ChangePasswordView(APIView):
 
 class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
+    serializer_class = ForgotPasswordSerializer
 
     def post(self, request):
         serializer = ForgotPasswordSerializer(data=request.data)
@@ -253,6 +265,7 @@ class ForgotPasswordView(APIView):
 
 class ResetPasswordView(APIView):
     permission_classes = [AllowAny]
+    serializer_class = ResetPasswordSerializer
 
     def post(self, request):
         serializer = ResetPasswordSerializer(data=request.data)
